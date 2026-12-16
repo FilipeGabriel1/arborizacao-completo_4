@@ -333,7 +333,11 @@ function exportarCSV() {
     csvRows.push('--- ' + t.titulo + ' ---');
     csvRows.push(t.colunas.join(';'));
     t.linhas.forEach(l => {
-      csvRows.push(l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';'));
+      csvRows.push(l.map(c => {
+        const texto = String(c ?? '');
+        const seguro = /^\s*[=+\-@|%]/.test(texto) ? "'" + texto : texto;
+        return '"' + seguro.replace(/"/g, '""') + '"';
+      }).join(';'));
     });
     csvRows.push('');
   });

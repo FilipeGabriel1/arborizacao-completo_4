@@ -38,7 +38,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         }
 
         String chave = LoginAttemptService.chave(request.getRemoteAddr(), request.getParameter("email"));
-        if (!tentativas.bloqueado(chave)) {
+        if (tentativas.reservaTentativa(chave)) {
             filterChain.doFilter(request, response);
             return;
         }

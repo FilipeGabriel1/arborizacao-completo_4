@@ -34,8 +34,7 @@ public class AuditoriaService {
             registro.setDetalhe(detalhe);
             repository.save(registro);
         } catch (Exception exception) {
-            // A auditoria nunca pode quebrar a operação principal.
-            exception.printStackTrace();
+            throw new IllegalStateException("Falha ao registrar auditoria", exception);
         }
     }
 

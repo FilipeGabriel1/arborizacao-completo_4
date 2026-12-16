@@ -109,6 +109,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasAnyRole("FUNCIONARIO", "ADMIN")
                 // Doações contêm CPF/RG de cidadãos: perfil ORDENS não acessa.
                 .requestMatchers("/api/doacoes/**").hasAnyRole("FUNCIONARIO", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/plantios/**").hasAnyRole("FUNCIONARIO", "ADMIN")
                 .requestMatchers("/api/auth/me").authenticated()
                 .anyRequest().authenticated()
             )
@@ -119,11 +120,8 @@ public class SecurityConfig {
                 .passwordParameter("senha")
                 // Falha: conta falha no contador do rate limit e redireciona
                 // para a página de login com a mensagem de erro.
-                .failureHandler((request, response, exception) -> {
-                    tentativas.registraFalha(
-                            LoginAttemptService.chave(request.getRemoteAddr(), request.getParameter("email")));
-                    response.sendRedirect("/arborizacao/login.html?erro=1");
-                })
+                .failureHandler((request, response, exception) ->
+                        response.sendRedirect("/arborizacao/login.html?erro=1"))
                 // Sucesso: zera o contador e vai para o painel.
                 .successHandler((request, response, authentication) -> {
                     tentativas.limpa(

@@ -31,6 +31,31 @@ public class LoginAttemptService {
         return ip + "|" + (email == null ? "" : email.trim().toLowerCase());
     }
 
+    /**
+     * Reserva uma tentativa de forma atômica antes da autenticação: conta a
+     * tentativa e bloqueia ao atingir o limite. Retorna false quando bloqueado.
+     */
+    public boolean reservaTentativa(String chave) {
+        Registro r = tentativas.computeIfAbsent(chave, k -> new Registro());
+        synchronized (r) {
+            Instant agora = Instant.now();
+            if (r.bloqueadoAte != null && agora.isAfter(r.bloqueadoAte)) {
+                r.falhas = 0;
+                r.bloqueadoAte = null;
+            }
+            if (r.bloqueadoAte != null) {
+                return false;
+            }
+            r.falhas++;
+            r.ultimaFalha = agora;
+            if (r.falhas >= MAX_FALHAS) {
+                r.bloqueadoAte = agora.plus(BLOQUEIO);
+            }
+        }
+        limparExpirados();
+        return true;
+    }
+
     public boolean bloqueado(String chave) {
         Registro r = tentativas.get(chave);
         if (r == null) {

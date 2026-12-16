@@ -3,6 +3,9 @@ package br.com.amasvisa.arborizacao.manutencao.service;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import br.com.amasvisa.arborizacao.auditoria.models.AcaoAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.models.TipoEntidadeAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.service.AuditoriaService;
 import br.com.amasvisa.arborizacao.comum.PaginaResponse;
 import br.com.amasvisa.arborizacao.manutencao.models.ManutencaoArvore;
 import br.com.amasvisa.arborizacao.manutencao.models.ManutencaoArvoreRequest;
@@ -14,15 +17,20 @@ import jakarta.persistence.EntityNotFoundException;
 public class ManutencaoArvoreService {
 
     private final ManutencaoArvoreRepository repository;
+    private final AuditoriaService auditoriaService;
 
-    public ManutencaoArvoreService(ManutencaoArvoreRepository repository) {
+    public ManutencaoArvoreService(ManutencaoArvoreRepository repository, AuditoriaService auditoriaService) {
         this.repository = repository;
+        this.auditoriaService = auditoriaService;
     }
 
     public ManutencaoArvoreResponse criar(ManutencaoArvoreRequest request) {
         ManutencaoArvore manutencao = new ManutencaoArvore();
         aplicarRequest(manutencao, request);
-        return toResponse(repository.save(manutencao));
+        ManutencaoArvoreResponse response = toResponse(repository.save(manutencao));
+        auditoriaService.registrar(TipoEntidadeAuditoria.MANUTENCAO, response.id(), AcaoAuditoria.CRIACAO,
+                "Manutenção criada: " + response.tipo());
+        return response;
     }
 
     public PaginaResponse<ManutencaoArvoreResponse> listar(Pageable pageable) {
@@ -36,12 +44,17 @@ public class ManutencaoArvoreService {
     public ManutencaoArvoreResponse atualizar(Long id, ManutencaoArvoreRequest request) {
         ManutencaoArvore manutencao = obterEntidade(id);
         aplicarRequest(manutencao, request);
-        return toResponse(repository.save(manutencao));
+        ManutencaoArvoreResponse response = toResponse(repository.save(manutencao));
+        auditoriaService.registrar(TipoEntidadeAuditoria.MANUTENCAO, response.id(), AcaoAuditoria.EDICAO,
+                "Manutenção atualizada: " + response.tipo());
+        return response;
     }
 
     public void remover(Long id) {
         ManutencaoArvore manutencao = obterEntidade(id);
         repository.delete(manutencao);
+        auditoriaService.registrar(TipoEntidadeAuditoria.MANUTENCAO, id, AcaoAuditoria.EXCLUSAO,
+                "Manutenção excluída: " + manutencao.getTipo());
     }
 
     private void aplicarRequest(ManutencaoArvore manutencao, ManutencaoArvoreRequest request) {

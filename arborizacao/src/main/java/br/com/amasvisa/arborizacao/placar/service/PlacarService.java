@@ -80,8 +80,8 @@ public class PlacarService {
     private DoacaoRecenteResponse toDoacaoRecente(DoacaoArvore doacao) {
         return new DoacaoRecenteResponse(
                 doacao.getId(),
-                doacao.getSolicitante(),
-                doacao.getDescricao(),
+                null,
+                null,
                 doacao.getQuantidade(),
                 doacao.getDataDoacao(),
                 doacao.getArvore() != null && doacao.getArvore().getEspecie() != null

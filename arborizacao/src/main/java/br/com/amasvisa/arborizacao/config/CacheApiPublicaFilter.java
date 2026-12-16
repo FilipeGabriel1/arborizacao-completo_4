@@ -46,7 +46,7 @@ public class CacheApiPublicaFilter extends OncePerRequestFilter {
             return;
         }
 
-        String chave = uri + (request.getQueryString() != null ? "?" + request.getQueryString() : "");
+        String chave = uri + "?" + chaveParametros(request);
         long agora = System.currentTimeMillis();
         Entrada hit = cache.get(chave);
         if (hit != null && hit.expiraEm() > agora) {
@@ -69,6 +69,19 @@ public class CacheApiPublicaFilter extends OncePerRequestFilter {
 
         response.setContentLength(corpo.length);
         response.getOutputStream().write(corpo);
+    }
+
+    private String chaveParametros(HttpServletRequest request) {
+        StringBuilder sb = new StringBuilder();
+        new java.util.TreeMap<>(request.getParameterMap()).forEach((nome, valores) -> {
+            for (String valor : valores) {
+                if (sb.length() > 0) {
+                    sb.append('&');
+                }
+                sb.append(nome).append('=').append(valor);
+            }
+        });
+        return sb.toString();
     }
 
     private boolean caminhoPublico(String uri) {

@@ -5,5 +5,8 @@ public enum TipoEntidadeAuditoria {
     ARVORE,
     ESPECIE,
     DOACAO,
-    USUARIO
+    USUARIO,
+    MANUTENCAO,
+    PLANTIO,
+    KML_IMPORT
 }

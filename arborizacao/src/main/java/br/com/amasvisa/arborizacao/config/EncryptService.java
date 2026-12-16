@@ -83,7 +83,7 @@ public class EncryptService {
 
             return new String(decrypted, StandardCharsets.UTF_8);
         } catch (Exception e) {
-            return cipherText;
+            throw new IllegalStateException("Erro ao descriptografar dados", e);
         }
     }
 }

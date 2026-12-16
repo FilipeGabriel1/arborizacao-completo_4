@@ -50,7 +50,6 @@ public class DataSeedConfig {
             repository.save(admin);
 
             log.warn("Usuário administrador padrão criado -> e-mail: {}", EMAIL_PADRAO);
-            log.warn("Senha do administrador (guarde e troque após o primeiro login): {}", senha);
         };
     }
 

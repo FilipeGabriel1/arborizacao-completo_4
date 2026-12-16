@@ -4,6 +4,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import br.com.amasvisa.arborizacao.area.models.AreaArborizada;
+import br.com.amasvisa.arborizacao.auditoria.models.AcaoAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.models.TipoEntidadeAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.service.AuditoriaService;
 import br.com.amasvisa.arborizacao.area.service.AreaArborizadaService;
 import br.com.amasvisa.arborizacao.arvore.models.EspecieArvore;
 import br.com.amasvisa.arborizacao.arvore.service.EspecieArvoreService;
@@ -20,18 +23,23 @@ public class PlantioService {
     private final PlantioRepository repository;
     private final AreaArborizadaService areaService;
     private final EspecieArvoreService especieService;
+    private final AuditoriaService auditoriaService;
 
     public PlantioService(PlantioRepository repository, AreaArborizadaService areaService,
-            EspecieArvoreService especieService) {
+            EspecieArvoreService especieService, AuditoriaService auditoriaService) {
         this.repository = repository;
         this.areaService = areaService;
         this.especieService = especieService;
+        this.auditoriaService = auditoriaService;
     }
 
     public PlantioResponse criar(PlantioRequest request) {
         Plantio plantio = new Plantio();
         aplicarRequest(plantio, request);
-        return toResponse(repository.save(plantio));
+        PlantioResponse response = toResponse(repository.save(plantio));
+        auditoriaService.registrar(TipoEntidadeAuditoria.PLANTIO, response.id(), AcaoAuditoria.CRIACAO,
+                "Plantio criado: " + response.id());
+        return response;
     }
 
     public PaginaResponse<PlantioResponse> listar(Pageable pageable) {
@@ -45,12 +53,17 @@ public class PlantioService {
     public PlantioResponse atualizar(Long id, PlantioRequest request) {
         Plantio plantio = obterEntidade(id);
         aplicarRequest(plantio, request);
-        return toResponse(repository.save(plantio));
+        PlantioResponse response = toResponse(repository.save(plantio));
+        auditoriaService.registrar(TipoEntidadeAuditoria.PLANTIO, response.id(), AcaoAuditoria.EDICAO,
+                "Plantio atualizado: " + response.id());
+        return response;
     }
 
     public void remover(Long id) {
         Plantio plantio = obterEntidade(id);
         repository.delete(plantio);
+        auditoriaService.registrar(TipoEntidadeAuditoria.PLANTIO, id, AcaoAuditoria.EXCLUSAO,
+                "Plantio excluído: " + id);
     }
 
     private void aplicarRequest(Plantio plantio, PlantioRequest request) {

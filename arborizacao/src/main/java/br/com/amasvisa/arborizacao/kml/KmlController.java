@@ -16,15 +16,20 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.com.amasvisa.arborizacao.area.models.AreaArborizada;
 import br.com.amasvisa.arborizacao.arvore.models.Arvore;
+import br.com.amasvisa.arborizacao.auditoria.models.AcaoAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.models.TipoEntidadeAuditoria;
+import br.com.amasvisa.arborizacao.auditoria.service.AuditoriaService;
 
 @RestController
 @RequestMapping("/api/kml")
 public class KmlController {
 
     private final KmlService kmlService;
+    private final AuditoriaService auditoriaService;
 
-    public KmlController(KmlService kmlService) {
+    public KmlController(KmlService kmlService, AuditoriaService auditoriaService) {
         this.kmlService = kmlService;
+        this.auditoriaService = auditoriaService;
     }
 
     @GetMapping("/export/arvores")
@@ -76,6 +81,8 @@ public class KmlController {
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
             List<Arvore> criadas = kmlService.importarArvores(content, areaId, defaults, indices);
             List<Long> ids = criadas.stream().map(Arvore::getId).toList();
+            auditoriaService.registrar(TipoEntidadeAuditoria.KML_IMPORT, 0L, AcaoAuditoria.CRIACAO,
+                    "Importação KML: " + ids.size() + " árvore(s) " + ids);
             return ResponseEntity.ok(Map.of(
                     "total", criadas.size(),
                     "ids", ids,
@@ -97,6 +104,8 @@ public class KmlController {
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
             List<AreaArborizada> criadas = kmlService.importarAreas(content, defaults, indices);
             List<Long> ids = criadas.stream().map(AreaArborizada::getId).toList();
+            auditoriaService.registrar(TipoEntidadeAuditoria.KML_IMPORT, 0L, AcaoAuditoria.CRIACAO,
+                    "Importação KML: " + ids.size() + " área(s) " + ids);
             return ResponseEntity.ok(Map.of(
                     "total", criadas.size(),
                     "ids", ids,
