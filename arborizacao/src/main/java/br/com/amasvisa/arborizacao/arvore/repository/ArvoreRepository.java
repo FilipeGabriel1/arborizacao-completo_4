@@ -22,9 +22,15 @@ public interface ArvoreRepository extends JpaRepository<Arvore, Long> {
     Page<Arvore> findByEspecie_Id(Long especieId, Pageable pageable);
 
     long countByArea_Id(Long areaId);
-    long countByPorte(PorteArvore porte);
-    long countByOrigem(OrigemArvore origem);
-    long countByStatus(StatusArvore status);
+
+    @Query("SELECT ar.porte, COUNT(ar) FROM Arvore ar GROUP BY ar.porte")
+    List<Object[]> contarPorPorte();
+
+    @Query("SELECT ar.origem, COUNT(ar) FROM Arvore ar GROUP BY ar.origem")
+    List<Object[]> contarPorOrigem();
+
+    @Query("SELECT ar.status, COUNT(ar) FROM Arvore ar GROUP BY ar.status")
+    List<Object[]> contarPorStatus();
 
     List<Arvore> findTop12ByOrderByCriadoEmDesc();
 

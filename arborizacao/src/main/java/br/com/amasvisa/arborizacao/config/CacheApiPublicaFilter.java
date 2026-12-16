@@ -25,7 +25,7 @@ public class CacheApiPublicaFilter extends OncePerRequestFilter {
 
     private static final long TTL_MS = 30_000;
     private static final long TAMANHO_MAXIMO = 1_000_000;
-    private static final String[] CAMINHOS_PUBLICOS = { "/api/areas", "/api/arvores", "/api/especies" };
+    private static final String[] CAMINHOS_PUBLICOS = { "/api/areas", "/api/arvores", "/api/especies", "/api/placar" };
 
     private record Entrada(byte[] corpo, String contentType, long expiraEm) {
     }

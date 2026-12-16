@@ -14,7 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class CacheControlPublicoFilter extends OncePerRequestFilter {
 
-    private static final String[] CAMINHOS_PUBLICOS = { "/api/areas", "/api/arvores", "/api/especies" };
+    private static final String[] CAMINHOS_PUBLICOS = { "/api/areas", "/api/arvores", "/api/especies", "/api/placar" };
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

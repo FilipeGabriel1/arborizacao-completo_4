@@ -37,20 +37,9 @@ public class PlacarService {
     }
 
     public PlacarArborizacaoResponse obter() {
-        Map<String, Long> porPorte = new LinkedHashMap<>();
-        for (PorteArvore porte : PorteArvore.values()) {
-            porPorte.put(porte.name(), arvoreRepository.countByPorte(porte));
-        }
-
-        Map<String, Long> porOrigem = new LinkedHashMap<>();
-        for (OrigemArvore origem : OrigemArvore.values()) {
-            porOrigem.put(origem.name(), arvoreRepository.countByOrigem(origem));
-        }
-
-        Map<String, Long> porStatus = new LinkedHashMap<>();
-        for (StatusArvore status : StatusArvore.values()) {
-            porStatus.put(status.name(), arvoreRepository.countByStatus(status));
-        }
+        Map<String, Long> porPorte = agrupar(PorteArvore.class, arvoreRepository.contarPorPorte());
+        Map<String, Long> porOrigem = agrupar(OrigemArvore.class, arvoreRepository.contarPorOrigem());
+        Map<String, Long> porStatus = agrupar(StatusArvore.class, arvoreRepository.contarPorStatus());
 
         List<DoacaoRecenteResponse> recentes = doacaoRepository.findTop12ByDataDoacaoIsNotNullOrderByDataDoacaoDesc()
                 .stream()
@@ -75,6 +64,20 @@ public class PlacarService {
                 recentes,
                 arvoresRecentes,
                 LocalDateTime.now());
+    }
+
+    @SuppressWarnings("unchecked")
+    private <E extends Enum<E>> Map<String, Long> agrupar(Class<E> tipo, List<Object[]> linhas) {
+        Map<String, Long> resultado = new LinkedHashMap<>();
+        for (E valor : tipo.getEnumConstants()) {
+            resultado.put(valor.name(), 0L);
+        }
+        for (Object[] linha : linhas) {
+            if (linha[0] != null) {
+                resultado.put(((E) linha[0]).name(), ((Number) linha[1]).longValue());
+            }
+        }
+        return resultado;
     }
 
     private DoacaoRecenteResponse toDoacaoRecente(DoacaoArvore doacao) {
