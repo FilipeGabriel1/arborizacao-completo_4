@@ -53,7 +53,7 @@ public class PlacarService {
 
         return new PlacarArborizacaoResponse(
                 arvoreRepository.count(),
-                arvoreRepository.countByOrigem(OrigemArvore.DOACAO),
+                porOrigem.getOrDefault(OrigemArvore.DOACAO.name(), 0L),
                 doacaoRepository.count(),
                 doacaoRepository.sumQuantidade(),
                 areaRepository.count(),
